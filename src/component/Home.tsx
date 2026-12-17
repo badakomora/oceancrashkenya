@@ -1,4 +1,8 @@
-import React, { CSSProperties, useState } from "react";
+import React, { CSSProperties, useEffect, useRef, useState } from "react";
+
+// Opens Google Maps on Kilifi, Kenya
+const KILIFI_MAP_URL =
+  "https://www.google.com/maps/search/?api=1&query=Kilifi%2C%20Kenya";
 
 // Opens Google Maps on Kilifi, Kenya
 const KILIFI_MAP_URL =
@@ -577,6 +581,36 @@ const styles = {
     margin: 0,
   } as CSSProperties,
 
+  statsSection: {
+    marginTop: "6rem",
+    padding: "4rem 2rem",
+    background: "linear-gradient(135deg, #1e40af 0%, #2563eb 100%)",
+    borderRadius: "2rem",
+    display: "grid" as const,
+    gridTemplateColumns: "1fr",
+    gap: "2rem",
+    position: "relative" as const,
+  } as CSSProperties,
+
+  statItem: {
+    textAlign: "center" as const,
+    color: "white",
+  } as CSSProperties,
+
+  statNumber: {
+    fontSize: "3.5rem",
+    fontWeight: 900,
+    lineHeight: "1",
+    marginBottom: "0.5rem",
+  } as CSSProperties,
+
+  statLabel: {
+    fontSize: "1rem",
+    fontWeight: 600,
+    opacity: 0.95,
+    lineHeight: "1.5",
+  } as CSSProperties,
+
   benefitsSection: {
     marginTop: "5rem",
     display: "grid" as const,
@@ -712,15 +746,8 @@ const keyframes = `
       grid-template-columns: 1fr 1fr;
     }
     
-  }
-
-  [data-link]:hover {
-    text-decoration: underline;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    [data-card] {
-      transition: none !important;
+    [data-stats-section] {
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     }
   }
 
@@ -797,8 +824,8 @@ const HeroSection: React.FC<HeroSectionProps> = ({
       </h1>
       <span style={styles.badge}>🚀 Custom Business Solutions</span>
       <p style={styles.description}>
-        Specialized software for farms, churches and sales teams, backed by custom web development
-        and professional IT support. Every solution can be tailored to your needs.
+        Buy Specialized applications for farms and churches. Get custom web development services
+        and professional IT support.
       </p>
 
       <div style={styles.ctaButtons}>
@@ -1344,6 +1371,27 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
   );
 };
 
+const StatsSection: React.FC = () => (
+  <div style={styles.statsSection} data-stats-section>
+    <div style={styles.statItem}>
+      <div style={styles.statNumber}>50+</div>
+      <p style={styles.statLabel}>Clients Worldwide</p>
+    </div>
+    <div style={styles.statItem}>
+      <div style={styles.statNumber}>7+</div>
+      <p style={styles.statLabel}>Years Experience</p>
+    </div>
+    <div style={styles.statItem}>
+      <div style={styles.statNumber}>99.9%</div>
+      <p style={styles.statLabel}>Uptime Guarantee</p>
+    </div>
+    <div style={styles.statItem}>
+      <div style={styles.statNumber}>24/7</div>
+      <p style={styles.statLabel}>Support Available</p>
+    </div>
+  </div>
+);
+
 const BenefitsSection: React.FC = () => (
   <div style={styles.benefitsSection}>
     <div style={styles.benefitsContent}>
@@ -1375,7 +1423,7 @@ const BenefitsSection: React.FC = () => (
           <div style={styles.benefitText}>
             <p style={styles.benefitItemTitle}>Training & Onboarding</p>
             <p style={styles.benefitItemDesc}>
-              We help your staff get started and stay confident with the system as your needs grow.
+              Enterprise-grade security with regular backups and monitoring
             </p>
           </div>
         </div>
@@ -1474,6 +1522,87 @@ const CeoProfileSection: React.FC = () => (
   </div>
 );
 
+const CeoProfileSection: React.FC = () => (
+  <div style={styles.productsSection} data-profile-section>
+    <h2 style={styles.productsTitle}>Meet the CEO</h2>
+    <p style={styles.productsSubtitle}>The person behind Oceancrash</p>
+
+    <div
+      style={{
+        display: "flex",
+        flexWrap: "wrap",
+        alignItems: "center",
+        gap: "2rem",
+        background: "white",
+        border: "1px solid #e7e7ef",
+        borderLeft: "4px solid #2563eb",
+        borderRadius: "1.5rem",
+        padding: "2rem",
+      }}
+    >
+      <div
+        aria-hidden="true"
+        style={{
+          width: "120px",
+          height: "120px",
+          borderRadius: "50%",
+          background: "linear-gradient(135deg, #1c6069, #00c6ff)",
+          color: "white",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          fontSize: "2.5rem",
+          fontWeight: 800,
+          letterSpacing: "2px",
+          flexShrink: 0,
+        }}
+      >
+        AB
+      </div>
+
+      <div style={{ flex: "1 1 280px" }}>
+        <h3 style={{ ...styles.productTitle, margin: "0 0 0.25rem 0", color: "#111" }}>
+          Andrew Bada
+        </h3>
+        <p
+          style={{
+            margin: "0 0 1rem 0",
+            fontSize: "0.95rem",
+            fontWeight: 600,
+            color: "#1e40af",
+          }}
+        >
+          CEO &amp; Owner, Oceancrash
+        </p>
+        <p style={{ margin: "0 0 1rem 0", color: "#555", lineHeight: "1.7" }}>
+          Andrew founded and leads Oceancrash, which builds enterprise software
+          for farms, churches, and sales teams, along with custom web
+          development and IT support for organizations across Kenya.
+        </p>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "1.5rem", color: "#555", fontSize: "0.9rem" }}>
+          <a
+            href="mailto:badakomora06@gmail.com"
+            style={{ color: "inherit", textDecoration: "none" }}
+            data-link
+          >
+            ✉️ badakomora06@gmail.com
+          </a>
+          <span>📞 +254 759 621 394</span>
+          <a
+            href={KILIFI_MAP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ color: "inherit", textDecoration: "none" }}
+            data-link
+          >
+            🌍 Kilifi, Kenya
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
 const Footer: React.FC = () => (
   <footer
     style={{
@@ -1553,23 +1682,9 @@ const Footer: React.FC = () => (
           }}
         >
           <span>📞 +254 759 621 394</span>
-          <a
-            href="mailto:oceancrashkenya@gmail.com"
-            style={{ color: "inherit", textDecoration: "none" }}
-            data-link
-          >
-            ✉️ oceancrashkenya@gmail.com
-          </a>
-          <a
-            href={KILIFI_MAP_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ color: "inherit", textDecoration: "none" }}
-            data-link
-          >
-            📍 Kilifi, Kenya
-          </a>
-          <span>Mon – Fri: 8:00 AM – 5:00 PM</span>
+          <span>✉️ oceancrashkenya@gmail.com</span>
+          <span>🌍 Kilifi, Kenya</span>
+          <span>Mon - Fri : 8:00 AM - 5:00 PM</span>
         </div>
       </div>
     </div>
