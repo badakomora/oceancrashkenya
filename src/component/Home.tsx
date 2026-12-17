@@ -1,4 +1,12 @@
-import React, { CSSProperties, useState } from "react";
+import React, { CSSProperties, useEffect, useRef, useState } from "react";
+
+// Opens Google Maps on Kilifi, Kenya
+const KILIFI_MAP_URL =
+  "https://www.google.com/maps/search/?api=1&query=Kilifi%2C%20Kenya";
+
+// Opens Google Maps on Kilifi, Kenya
+const KILIFI_MAP_URL =
+  "https://www.google.com/maps/search/?api=1&query=Kilifi%2C%20Kenya";
 
 // Opens Google Maps on Kilifi, Kenya
 const KILIFI_MAP_URL =
@@ -1471,6 +1479,90 @@ const CeoProfileSection: React.FC = () => (
         </div>
       </div>
     </div>
+<<<<<<< HEAD
+=======
+  </div>
+);
+
+const CeoProfileSection: React.FC = () => (
+  <div style={styles.productsSection} data-profile-section>
+    <h2 style={styles.productsTitle}>Meet the CEO</h2>
+    <p style={styles.productsSubtitle}>The person behind Oceancrash</p>
+
+    <div
+      style={{
+        display: "flex",
+        flexWrap: "wrap",
+        alignItems: "center",
+        gap: "2rem",
+        background: "white",
+        border: "1px solid #e7e7ef",
+        borderLeft: "4px solid #2563eb",
+        borderRadius: "1.5rem",
+        padding: "2rem",
+      }}
+    >
+      <div
+        aria-hidden="true"
+        style={{
+          width: "120px",
+          height: "120px",
+          borderRadius: "50%",
+          background: "linear-gradient(135deg, #1c6069, #00c6ff)",
+          color: "white",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          fontSize: "2.5rem",
+          fontWeight: 800,
+          letterSpacing: "2px",
+          flexShrink: 0,
+        }}
+      >
+        AB
+      </div>
+
+      <div style={{ flex: "1 1 280px" }}>
+        <h3 style={{ ...styles.productTitle, margin: "0 0 0.25rem 0", color: "#111" }}>
+          Andrew Bada
+        </h3>
+        <p
+          style={{
+            margin: "0 0 1rem 0",
+            fontSize: "0.95rem",
+            fontWeight: 600,
+            color: "#1e40af",
+          }}
+        >
+          CEO &amp; Owner, Oceancrash
+        </p>
+        <p style={{ margin: "0 0 1rem 0", color: "#555", lineHeight: "1.7" }}>
+          Andrew founded and leads Oceancrash, which builds enterprise software
+          for farms, churches, and sales teams, along with custom web
+          development and IT support for organizations across Kenya.
+        </p>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "1.5rem", color: "#555", fontSize: "0.9rem" }}>
+          <a
+            href="mailto:badakomora06@gmail.com"
+            style={{ color: "inherit", textDecoration: "none" }}
+            data-link
+          >
+            ✉️ badakomora06@gmail.com
+          </a>
+          <span>📞 +254 759 621 394</span>
+          <a
+            href={KILIFI_MAP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ color: "inherit", textDecoration: "none" }}
+            data-link
+          >
+            🌍 Kilifi, Kenya
+          </a>
+        </div>
+      </div>
+    </div>
+>>>>>>> 0701b6ba6b660be6a46d166589e4e1c6ac06c9b7
   </div>
 );
 
