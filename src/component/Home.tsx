@@ -1,4 +1,8 @@
-import React, { CSSProperties, useState } from "react";
+import React, { CSSProperties, useEffect, useRef, useState } from "react";
+
+// Opens Google Maps on Kilifi, Kenya
+const KILIFI_MAP_URL =
+  "https://www.google.com/maps/search/?api=1&query=Kilifi%2C%20Kenya";
 
 // ============================================================================
 // Style Objects
@@ -576,30 +580,79 @@ const styles = {
   statsSection: {
     marginTop: "6rem",
     padding: "4rem 2rem",
-    background: "linear-gradient(135deg, #1e40af 0%, #2563eb 100%)",
+    background: "linear-gradient(135deg, #0f172a 0%, #1e40af 60%, #2563eb 100%)",
     borderRadius: "2rem",
+    position: "relative" as const,
+    overflow: "hidden" as const,
+  } as CSSProperties,
+
+  statsHeading: {
+    textAlign: "center" as const,
+    color: "white",
+    margin: "0 0 0.5rem 0",
+    fontSize: "clamp(1.75rem, 4vw, 2.5rem)",
+    fontWeight: 800,
+  } as CSSProperties,
+
+  statsSubheading: {
+    textAlign: "center" as const,
+    color: "rgba(255,255,255,0.8)",
+    margin: "0 auto 3rem",
+    maxWidth: "560px",
+    lineHeight: "1.6",
+  } as CSSProperties,
+
+  statsGrid: {
     display: "grid" as const,
     gridTemplateColumns: "1fr",
-    gap: "2rem",
+    gap: "1.25rem",
     position: "relative" as const,
   } as CSSProperties,
 
   statItem: {
     textAlign: "center" as const,
     color: "white",
+    background: "rgba(255,255,255,0.10)",
+    border: "1px solid rgba(255,255,255,0.22)",
+    borderRadius: "1.5rem",
+    padding: "2rem 1.25rem",
+    backdropFilter: "blur(6px)",
+    transition: "transform 0.35s ease, background 0.35s ease",
+  } as CSSProperties,
+
+  statIcon: {
+    width: "56px",
+    height: "56px",
+    margin: "0 auto 1rem",
+    borderRadius: "50%",
+    background: "rgba(255,255,255,0.18)",
+    display: "flex" as const,
+    alignItems: "center",
+    justifyContent: "center",
+    fontSize: "1.6rem",
   } as CSSProperties,
 
   statNumber: {
-    fontSize: "3.5rem",
+    fontSize: "3rem",
     fontWeight: 900,
     lineHeight: "1",
     marginBottom: "0.5rem",
+    background: "linear-gradient(90deg, #ffffff, #7dd3fc)",
+    WebkitBackgroundClip: "text",
+    WebkitTextFillColor: "transparent",
   } as CSSProperties,
 
   statLabel: {
-    fontSize: "1rem",
-    fontWeight: 600,
-    opacity: 0.95,
+    fontSize: "1.05rem",
+    fontWeight: 700,
+    margin: "0 0 0.35rem 0",
+    lineHeight: "1.4",
+  } as CSSProperties,
+
+  statDetail: {
+    fontSize: "0.85rem",
+    margin: 0,
+    opacity: 0.8,
     lineHeight: "1.5",
   } as CSSProperties,
 
@@ -707,7 +760,18 @@ const keyframes = `
     }
     
     [data-card-grid] {
-      grid-template-columns: 1fr 1fr;
+      display: flex !important;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+    }
+
+    [data-card-grid] > [data-card] {
+      flex: 1 1 calc(50% - 0.625rem);
+      box-sizing: border-box;
+    }
+
+    [data-card-grid] > [data-card-wide] {
+      flex: 1 1 100%;
     }
     
     [data-reviews-grid] {
@@ -728,8 +792,29 @@ const keyframes = `
       grid-template-columns: 1fr 1fr;
     }
     
-    [data-stats-section] {
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    [data-stats-grid] {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  @media (min-width: 600px) {
+    [data-stats-grid] {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  [data-stat-card]:hover {
+    transform: translateY(-6px);
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  [data-link]:hover {
+    text-decoration: underline;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-stat-card], [data-card] {
+      transition: none !important;
     }
   }
 
@@ -806,7 +891,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
       </h1>
       <span style={styles.badge}>🚀 Custom Business Solutions</span>
       <p style={styles.description}>
-        Buy Specialized applications for farms and churches. Get custom web development services
+        Specialized software for farms, churches and sales teams, backed by custom web development
         and professional IT support.
       </p>
 
@@ -847,13 +932,13 @@ const HeroSection: React.FC<HeroSectionProps> = ({
           },
           {
             icon: "🔐",
-            title: "Enterprise Security",
-            desc: "Bank-level encryption and compliance.",
+            title: "Secure Access",
+            desc: "Role-based access, regular backups and monitoring.",
           },
           {
             icon: "⚡",
-            title: "24/7 Support",
-            desc: "Dedicated technical assistance anytime.",
+            title: "Dedicated Support",
+            desc: "Responsive technical assistance during business hours.",
           },
         ].map((feature, idx) => (
           <div key={idx} style={styles.featureItem}>
@@ -872,7 +957,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
     <div style={styles.heroRight} data-products-section>
       <h2 style={styles.productsTitle}>Our Products</h2>
       <p style={styles.productsSubtitle}>
-        Click for details. Proven reliability.
+        Select a solution to get started.
       </p>
       <div style={styles.cardGrid} data-card-grid>
         {/* Card 1 - Farm Management */}
@@ -999,8 +1084,45 @@ const HeroSection: React.FC<HeroSectionProps> = ({
               IT Support
             </h3>
             <p style={{ ...styles.promoDesc, margin: 0 }}>
-              Professional IT consultation, system setup, and 24/7 technical
+              Professional IT consultation, system setup, and ongoing technical
               support for all your technology needs.
+            </p>
+          </div>
+        </div>
+
+        {/* Card 5 - LeadTrack (multi-company lead management) */}
+        <div
+          style={{
+            ...styles.card,
+            background: "linear-gradient(135deg, #0f172a, #1e40af)",
+            padding: "2rem",
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "flex-end",
+          }}
+          data-card
+          data-card-wide
+          onClick={() => onPaymentClick("leadtrack")}
+        >
+          <div style={styles.cardBadge}>📈</div>
+          <div style={{ color: "white" }}>
+            <p style={{ margin: 0, fontSize: "0.875rem", opacity: 0.9 }}>
+              Multi-Company Platform
+            </p>
+            <h4
+              style={{
+                margin: "0.5rem 0 0 0",
+                fontSize: "1.25rem",
+                fontWeight: 700,
+              }}
+            >
+              LeadTrack
+            </h4>
+            <p>
+              A lead management system built to be adopted by many companies on
+              one platform. Each company gets its own private workspace, team
+              accounts with role-based access, a sales pipeline from first
+              contact to closed deal, and reports on lead performance.
             </p>
           </div>
         </div>
@@ -1176,6 +1298,8 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
     church: "I am interested in your Church Management System.",
     website: "I am interested in your Web Development services.",
     itsupport: "I am interested in your IT Support and consultation services.",
+    leadtrack:
+      "I am interested in LeadTrack, your multi-company lead management system.",
   };
 
   const emailSubject = `Inquiry about ${selectedService || "your services"}`;
@@ -1202,7 +1326,7 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
         </button>
         <h2 style={styles.modalTitle}>Payment Instructions</h2>
         <p style={{ color: "#1e40af", fontWeight: 600, margin: "0 0 1rem 0" }}>
-          💬A KSh 5,000 Project Discovery fee is required to begin. This fee
+          A KSh 5,000 Project Discovery fee is required to begin. This fee
           covers an initial discussion to understand your requirements and
           determine the best solution for your needs. After payment, wait for
           your M-Pesa confirmation message, then return here and click the
@@ -1297,7 +1421,7 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
               e.currentTarget.style.boxShadow = "none";
             }}
           >
-            📧 Open Email to Share Details
+            Open Email to Share Details
           </button>
         </div>
       </div>
@@ -1305,26 +1429,131 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
   );
 };
 
-const StatsSection: React.FC = () => (
-  <div style={styles.statsSection} data-stats-section>
-    <div style={styles.statItem}>
-      <div style={styles.statNumber}>50+</div>
-      <p style={styles.statLabel}>Clients Worldwide</p>
+const useCountUp = (target: number, active: boolean, duration = 1600) => {
+  const [value, setValue] = useState(0);
+
+  useEffect(() => {
+    if (!active) return;
+    const reduceMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion) {
+      setValue(target);
+      return;
+    }
+    let frame = 0;
+    const startTime = performance.now();
+    const tick = (now: number) => {
+      const progress = Math.min((now - startTime) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setValue(Math.round(target * eased));
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [target, active, duration]);
+
+  return value;
+};
+
+interface StatCardProps {
+  icon: string;
+  label: string;
+  detail: string;
+  active: boolean;
+  count?: number;
+  suffix?: string;
+  text?: string;
+}
+
+const StatCard: React.FC<StatCardProps> = ({
+  icon,
+  label,
+  detail,
+  active,
+  count,
+  suffix = "",
+  text,
+}) => {
+  const counted = useCountUp(count ?? 0, active && count !== undefined);
+  return (
+    <div style={styles.statItem} data-stat-card>
+      <div style={styles.statIcon} aria-hidden="true">
+        {icon}
+      </div>
+      <div style={styles.statNumber}>
+        {count !== undefined ? `${counted}${suffix}` : text}
+      </div>
+      <p style={styles.statLabel}>{label}</p>
+      <p style={styles.statDetail}>{detail}</p>
     </div>
-    <div style={styles.statItem}>
-      <div style={styles.statNumber}>7+</div>
-      <p style={styles.statLabel}>Years Experience</p>
+  );
+};
+
+const StatsSection: React.FC = () => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(false);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || typeof IntersectionObserver === "undefined") {
+      setActive(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setActive(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.25 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div style={styles.statsSection} ref={ref}>
+      <h2 style={styles.statsHeading}>Oceancrash at a Glance</h2>
+      <p style={styles.statsSubheading}>
+        Practical software and IT services, delivered from Kilifi to
+        organizations across Kenya.
+      </p>
+      <div style={styles.statsGrid} data-stats-grid>
+        <StatCard
+          icon="🧩"
+          count={5}
+          label="Solutions Offered"
+          detail="Farm, church, lead management, web and IT support"
+          active={active}
+        />
+        <StatCard
+          icon="🏢"
+          count={3}
+          label="Sectors Served"
+          detail="Agriculture, ministry and sales teams"
+          active={active}
+        />
+        <StatCard
+          icon="⏱️"
+          count={24}
+          suffix="h"
+          label="Response Window"
+          detail="We reply to enquiries within 24 hours"
+          active={active}
+        />
+        <StatCard
+          icon="📍"
+          text="Kilifi"
+          label="Home Base"
+          detail="Serving clients across Kenya"
+          active={active}
+        />
+      </div>
     </div>
-    <div style={styles.statItem}>
-      <div style={styles.statNumber}>99.9%</div>
-      <p style={styles.statLabel}>Uptime Guarantee</p>
-    </div>
-    <div style={styles.statItem}>
-      <div style={styles.statNumber}>24/7</div>
-      <p style={styles.statLabel}>Support Available</p>
-    </div>
-  </div>
-);
+  );
+};
 
 const BenefitsSection: React.FC = () => (
   <div style={styles.benefitsSection} data-benefits-section>
@@ -1355,7 +1584,7 @@ const BenefitsSection: React.FC = () => (
           <div style={styles.benefitText}>
             <p style={styles.benefitItemTitle}>Secure & Reliable</p>
             <p style={styles.benefitItemDesc}>
-              Enterprise-grade security with regular backups and monitoring
+              Role-based access, regular backups and monitoring
             </p>
           </div>
         </div>
@@ -1372,6 +1601,87 @@ const BenefitsSection: React.FC = () => (
       </div>
     </div>
     <div style={styles.benefitsImage}>🎯</div>
+  </div>
+);
+
+const CeoProfileSection: React.FC = () => (
+  <div style={styles.productsSection} data-profile-section>
+    <h2 style={styles.productsTitle}>Meet the CEO</h2>
+    <p style={styles.productsSubtitle}>The person behind Oceancrash</p>
+
+    <div
+      style={{
+        display: "flex",
+        flexWrap: "wrap",
+        alignItems: "center",
+        gap: "2rem",
+        background: "white",
+        border: "1px solid #e7e7ef",
+        borderLeft: "4px solid #2563eb",
+        borderRadius: "1.5rem",
+        padding: "2rem",
+      }}
+    >
+      <div
+        aria-hidden="true"
+        style={{
+          width: "120px",
+          height: "120px",
+          borderRadius: "50%",
+          background: "linear-gradient(135deg, #1c6069, #00c6ff)",
+          color: "white",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          fontSize: "2.5rem",
+          fontWeight: 800,
+          letterSpacing: "2px",
+          flexShrink: 0,
+        }}
+      >
+        AB
+      </div>
+
+      <div style={{ flex: "1 1 280px" }}>
+        <h3 style={{ ...styles.productTitle, margin: "0 0 0.25rem 0", color: "#111" }}>
+          Andrew Bada
+        </h3>
+        <p
+          style={{
+            margin: "0 0 1rem 0",
+            fontSize: "0.95rem",
+            fontWeight: 600,
+            color: "#1e40af",
+          }}
+        >
+          CEO &amp; Owner, Oceancrash
+        </p>
+        <p style={{ margin: "0 0 1rem 0", color: "#555", lineHeight: "1.7" }}>
+          Andrew founded and leads Oceancrash, which builds enterprise software
+          for farms, churches, and sales teams, along with custom web
+          development and IT support for organizations across Kenya.
+        </p>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "1.5rem", color: "#555", fontSize: "0.9rem" }}>
+          <a
+            href="mailto:badakomora06@gmail.com"
+            style={{ color: "inherit", textDecoration: "none" }}
+            data-link
+          >
+            ✉️ badakomora06@gmail.com
+          </a>
+          <span>📞 +254 759 621 394</span>
+          <a
+            href={KILIFI_MAP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ color: "inherit", textDecoration: "none" }}
+            data-link
+          >
+            🌍 Kilifi, Kenya
+          </a>
+        </div>
+      </div>
+    </div>
   </div>
 );
 
@@ -1433,6 +1743,7 @@ const Footer: React.FC = () => (
         >
           <span>Farm Management System</span>
           <span>Church Management System</span>
+          <span>LeadTrack Lead Management</span>
           <span>Website Development</span>
           <span>Custom Software</span>
           <span>IT Consultation</span>
@@ -1453,9 +1764,23 @@ const Footer: React.FC = () => (
           }}
         >
           <span>📞 +254 759 621 394</span>
-          <span>✉️ oceancrashkenya@gmail.com</span>
-          <span>🌍 Kilifi, Kenya</span>
-          <span>Mon - Fri : 8:00 AM - 5:00 PM</span>
+          <a
+            href="mailto:oceancrashkenya@gmail.com"
+            style={{ color: "inherit", textDecoration: "none" }}
+            data-link
+          >
+            ✉️ oceancrashkenya@gmail.com
+          </a>
+          <a
+            href={KILIFI_MAP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ color: "inherit", textDecoration: "none" }}
+            data-link
+          >
+            🌍 Kilifi, Kenya
+          </a>
+          <span>Mon – Fri: 8:00 AM – 5:00 PM</span>
         </div>
       </div>
     </div>
@@ -1514,6 +1839,7 @@ export default function Home() {
         <ReviewsSection />
         <StatsSection />
         <BenefitsSection />
+        <CeoProfileSection />
         <PaymentModal
           isOpen={showPaymentModal}
           onClose={() => setShowPaymentModal(false)}
